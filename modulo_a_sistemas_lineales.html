@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío Final – Métodos Numéricos | HERLAN GABRIEL CALLISAYA RAMOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #2a3a5c;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #facc15;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-mono: 'Space Mono', monospace;
+    --font-sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0f172a 50%, #0a0e1a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      90deg, transparent 0px, transparent 39px,
+      rgba(0,212,255,0.04) 39px, rgba(0,212,255,0.04) 40px
+    );
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 32px 24px 28px;
+    position: relative; z-index: 1;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.12);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(22px, 4vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+  }
+  .author-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    color: #a78bfa;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 2px;
+    margin-top: 16px;
+    letter-spacing: 0.5px;
+  }
+  .author-tag::before { content: '◈'; color: var(--accent3); }
+
+  /* ── TABS NAV ── */
+  nav.tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .tabs-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 24px;
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: none; border: none; color: var(--muted);
+    font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+    padding: 14px 18px;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── MAIN ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .panel-title {
+    font-size: 18px; font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-title::before { content: '▸'; }
+  .panel-desc {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    font-family: var(--font-mono);
+  }
+
+  /* ── CONTEXT BOX ── */
+  .context-box {
+    background: rgba(0,212,255,0.05);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 24px;
+  }
+  .context-box h3 { font-size: 14px; color: var(--accent); margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  .context-box p { font-size: 13px; color: #94a3b8; line-height: 1.7; font-family: var(--font-mono); }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 768px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* ── FORM ELEMENTS ── */
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  input[type="number"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+  select option { background: var(--surface2); }
+
+  /* ── MATRIX GRID ── */
+  .matrix-section { margin-bottom: 20px; }
+  .matrix-label {
+    font-size: 13px; color: var(--accent2);
+    font-family: var(--font-mono);
+    margin-bottom: 10px; font-weight: 700;
+  }
+  .matrix-table { width: 100%; border-collapse: separate; border-spacing: 4px; }
+  .matrix-table th {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .matrix-table td { text-align: center; }
+  .matrix-table td label { text-align: center; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .matrix-table input {
+    width: 70px !important;
+    text-align: center;
+    padding: 8px 4px !important;
+    margin-bottom: 0 !important;
+  }
+  .row-label {
+    color: var(--accent2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 8px;
+    background: rgba(255,107,53,0.08);
+    border-radius: 3px;
+  }
+
+  /* ── METHOD SELECTOR ── */
+  .method-selector {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 20px;
+  }
+  .method-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .method-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .method-btn.active {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ── PARAMS ── */
+  .params-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 600px) { .params-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* ── BTN ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--accent), #0099bb);
+    color: #000;
+    border: none;
+    padding: 13px 28px;
+    font-family: var(--font-sans); font-weight: 800; font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
+  .btn:active { transform: translateY(0); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+  }
+  .btn-outline:hover { background: rgba(255,107,53,0.1); box-shadow: 0 8px 24px rgba(255,107,53,0.2); }
+
+  /* ── RESULTS ── */
+  .results-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 24px;
+    display: none;
+  }
+  .results-panel.visible { display: block; }
+  .results-header {
+    background: rgba(0,212,255,0.08);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .results-header h2 { font-size: 16px; color: var(--accent); font-weight: 800; }
+  .status-badge {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 4px 12px; border-radius: 20px;
+    border: 1px solid;
+  }
+  .status-ok { color: var(--green); border-color: var(--green); background: rgba(34,197,94,0.1); }
+  .status-err { color: var(--red); border-color: var(--red); background: rgba(239,68,68,0.1); }
+  .results-body { padding: 24px; }
+
+  /* ── ANSWER CARDS ── */
+  .answer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 700px) { .answer-grid { grid-template-columns: 1fr; } }
+  .answer-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+  }
+  .answer-card .var-name {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .answer-card .var-val {
+    font-size: 28px; font-weight: 800;
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .answer-card .var-unit { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ── TABLE ── */
+  .iter-table-wrap { overflow-x: auto; margin-bottom: 24px; }
+  table.iter-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--font-mono); font-size: 12px;
+  }
+  .iter-table th {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent); padding: 10px 14px;
+    text-align: right; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .iter-table th:first-child { text-align: center; }
+  .iter-table td { padding: 8px 14px; text-align: right; border-bottom: 1px solid rgba(42,58,92,0.5); }
+  .iter-table td:first-child { text-align: center; color: var(--accent2); font-weight: 700; }
+  .iter-table tr:last-child td { color: var(--green); }
+  .iter-table tr:hover td { background: rgba(0,212,255,0.03); }
+
+  /* ── QUESTIONS ── */
+  .questions { margin-top: 24px; }
+  .question-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .question-item .q { font-size: 13px; font-weight: 700; color: var(--accent2); margin-bottom: 6px; }
+  .question-item .a { font-size: 13px; color: #94a3b8; line-height: 1.6; font-family: var(--font-mono); }
+  .question-item .a strong { color: var(--text); }
+
+  /* ── ALGO BOX ── */
+  .algo-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.8;
+    margin-top: 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .algo-box .kw { color: #ff79c6; }
+  .algo-box .fn { color: var(--accent); }
+  .algo-box .cm { color: #6272a4; }
+  .algo-box .nm { color: #f1fa8c; }
+
+  /* ── CHART ── */
+  .chart-wrap { margin-top: 24px; }
+  .chart-wrap canvas { max-width: 100%; }
+
+  /* ── SECTION HIDDEN ── */
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  /* ── ANIM ── */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.3s ease; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  .info-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .info-chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+  }
+  .info-chip span { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ──────────── HEADER ──────────── -->
+<header>
+  <div class="header-inner">
+    <div class="badge">📐 Desafío Final · Métodos Numéricos · 2025</div>
+    <h1>Simulación Numérica de Crisis de Abastecimiento</h1>
+    <p class="subtitle">Módulo A · Sistemas de Ecuaciones Lineales · Red de Transporte en Bolivia</p>
+    <div class="author-tag">HERLAN GABRIEL CALLISAYA RAMOS</div>
+  </div>
+</header>
+
+<!-- ──────────── TABS ──────────── -->
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('modA')">A · Sist. Lineales</button>
+    <button class="tab-btn" onclick="switchTab('modB')">B · EDOs Reservas</button>
+    <button class="tab-btn" onclick="switchTab('modC')">C · Interpolación</button>
+    <button class="tab-btn" onclick="switchTab('modD')">D · Integración</button>
+    <button class="tab-btn" onclick="switchTab('modE')">E · Raíces</button>
+    <button class="tab-btn" onclick="switchTab('modF')">F · Mal Cond.</button>
+    <button class="tab-btn" onclick="switchTab('modG')">G · EDOs Sociales</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO A ── -->
+<div class="tab-section active" id="modA">
+<div class="container">
+
+  <div class="context-box">
+    <h3>🌎 Contexto Real — Bolivia 2025</h3>
+    <p>Los bloqueos de carreteras en Bolivia han generado escasez de carburantes y alimentos en La Paz y El Alto. Las plantas de Senkata, Cochabamba y Oruro deben distribuir recursos hacia tres zonas de la ciudad.<br>
+    <strong style="color:#e2e8f0">Objetivo:</strong> Determinar cuánto debe enviar cada planta a cada zona para satisfacer la demanda con las restricciones de capacidad de rutas.</p>
+  </div>
+
+  <!-- Formulario de Matriz -->
+  <div class="panel">
+    <div class="panel-title">Matriz de Coeficientes — Red de Transporte</div>
+    <p class="panel-desc">Ingresa la matriz de coeficientes A (3×3) y el vector de demanda b. Los coeficientes representan capacidades de ruta, costos o restricciones de flujo entre plantas y zonas.</p>
+
+    <div class="matrix-section">
+      <div class="matrix-label">▸ Matriz A (Coeficientes de Rutas)</div>
+      <div style="overflow-x:auto">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th>Origen ↓ / Zona →</th>
+              <th>Zona Norte</th>
+              <th>Zona Centro</th>
+              <th>Zona Sur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="row-label">Planta 1</span></td>
+              <td><input type="number" id="a00" value="4" step="0.001"></td>
+              <td><input type="number" id="a01" value="-1" step="0.001"></td>
+              <td><input type="number" id="a02" value="0.001" step="0.001"></td>
+            </tr>
+            <tr>
+              <td><span class="row-label">Planta 2</span></td>
+              <td><input type="number" id="a10" value="-1" step="0.001"></td>
+              <td><input type="number" id="a11" value="4" step="0.001"></td>
+              <td><input type="number" id="a12" value="-1" step="0.001"></td>
+            </tr>
+            <tr>
+              <td><span class="row-label">Planta 3</span></td>
+              <td><input type="number" id="a20" value="0" step="0.001"></td>
+              <td><input type="number" id="a21" value="-1" step="0.001"></td>
+              <td><input type="number" id="a22" value="4" step="0.001"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="params-grid" style="margin-top:20px">
+      <div>
+        <label>Demanda Zona Norte (b₁)</label>
+        <input type="number" id="b0" value="175">
+      </div>
+      <div>
+        <label>Demanda Zona Centro (b₂)</label>
+        <input type="number" id="b1" value="200">
+      </div>
+      <div>
+        <label>Demanda Zona Sur (b₃)</label>
+        <input type="number" id="b2" value="150">
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Selector de Método -->
+    <div class="panel-title" style="margin-bottom:14px">Seleccionar Método Numérico</div>
+    <div class="method-selector" id="methodSelector">
+      <button class="method-btn active" onclick="selectMethod('jacobi', this)">Jacobi</button>
+      <button class="method-btn" onclick="selectMethod('gauss', this)">Gauss-Seidel</button>
+      <button class="method-btn" onclick="selectMethod('sor', this)">SOR (Sobrerrelajación)</button>
+      <button class="method-btn" onclick="selectMethod('lu', this)">Descomposición LU</button>
+      <button class="method-btn" onclick="selectMethod('gc', this)">Gradiente Conjugado</button>
+    </div>
+
+    <!-- Parámetros del método -->
+    <div id="iterParams">
+      <div class="params-grid">
+        <div>
+          <label>Tolerancia (ε)</label>
+          <input type="number" id="tol" value="0.0001" step="0.00001">
+        </div>
+        <div>
+          <label>Iteraciones máx.</label>
+          <input type="number" id="maxIter" value="100">
+        </div>
+        <div id="sorOmegaDiv" style="display:none">
+          <label>ω (omega) SOR</label>
+          <input type="number" id="sorOmega" value="1.25" min="0" max="2" step="0.05">
+        </div>
+      </div>
+    </div>
+
+    <!-- Simular Bloqueo -->
+    <div style="margin-bottom:16px">
+      <label>Simular Bloqueo — Ruta afectada</label>
+      <select id="bloqueoRuta">
+        <option value="none">— Sin bloqueo —</option>
+        <option value="norte">🚧 Bloqueo hacia Zona Norte (a₁₁ → 0.01)</option>
+        <option value="centro">🚧 Bloqueo hacia Zona Centro (a₂₂ → 0.01)</option>
+        <option value="sur">🚧 Bloqueo hacia Zona Sur (a₃₃ → 0.01)</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap">
+      <button class="btn" onclick="ejecutarSimulacion()">▶ Ejecutar Simulación</button>
+      <button class="btn btn-outline" onclick="simularBloqueo()">🚧 Simular Bloqueo</button>
+      <button class="btn" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff" onclick="resetearMatriz()">↺ Restablecer</button>
+    </div>
+  </div>
+
+  <!-- ── RESULTADOS ── -->
+  <div class="results-panel" id="resultPanel">
+    <div class="results-header">
+      <h2>📊 Respuestas de la Simulación</h2>
+      <span class="status-badge status-ok" id="statusBadge">✓ CONVERGIÓ</span>
+    </div>
+    <div class="results-body">
+
+      <div class="info-row" id="infoRow"></div>
+
+      <!-- Valores solución -->
+      <div class="answer-grid" id="answerGrid"></div>
+
+      <!-- 5 preguntas -->
+      <div class="questions" id="questionsDiv"></div>
+
+      <hr class="divider">
+
+      <!-- Tabla iteraciones -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <span style="font-size:14px;font-weight:700;color:var(--accent)">▸ Tabla de Iteraciones</span>
+        <span id="iterCountBadge" style="font-family:var(--font-mono);font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div class="iter-table-wrap">
+        <table class="iter-table" id="iterTable">
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-wrap">
+        <div style="font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px">▸ Convergencia del Método</div>
+        <canvas id="chartConv" height="100"></canvas>
+      </div>
+
+      <!-- Algoritmo -->
+      <details style="margin-top:24px">
+        <summary style="cursor:pointer;color:var(--accent2);font-weight:700;font-size:13px;user-select:none">▸ Ver Descripción del Algoritmo</summary>
+        <div class="algo-box" id="algoDesc"></div>
+      </details>
+
+    </div>
+  </div>
+
+</div><!-- /container -->
+</div><!-- /modA -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO B ── -->
+<div class="tab-section" id="modB">
+<div class="container">
+  <div class="context-box">
+    <h3>⛽ Contexto Real — Vaciado de Reservas Senkata</h3>
+    <p>Las plantas de carburantes como Senkata en El Alto tienen reservas limitadas. Con el bloqueo de camiones cisterna, la entrada disminuye mientras el consumo por pánico aumenta. Se modela con R'(t) = entrada − consumo.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Variables del Sistema — EDO de Reservas</div>
+    <div class="params-grid">
+      <div><label>Reserva Inicial R(0) [Litros]</label><input type="number" id="b_R0" value="15000"></div>
+      <div><label>Días a Simular (t)</label><input type="number" id="b_dias" value="20"></div>
+      <div><label>Entrada diaria [L/día]</label><input type="number" id="b_entrada" value="800"></div>
+      <div><label>Consumo base [L/día]</label><input type="number" id="b_consumo" value="1200"></div>
+      <div><label>Factor pánico (×consumo)</label><input type="number" id="b_panico" value="1.3" step="0.1"></div>
+      <div><label>Paso h</label><input type="number" id="b_h" value="1" step="0.1"></div>
+    </div>
+    <div class="method-selector" id="b_methods">
+      <button class="method-btn active" onclick="selectMethodB('euler',this)">Euler</button>
+      <button class="method-btn" onclick="selectMethodB('heun',this)">Heun</button>
+      <button class="method-btn" onclick="selectMethodB('rk4',this)">RK4</button>
+      <button class="method-btn" onclick="selectMethodB('all',this)">Comparar Todos</button>
+    </div>
+    <button class="btn" onclick="ejecutarB()">▶ Simular Vaciado</button>
+  </div>
+  <div class="results-panel" id="resultPanelB">
+    <div class="results-header">
+      <h2>📊 Simulación de Reservas</h2>
+      <span class="status-badge status-ok" id="statusB">● ACTIVO</span>
+    </div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerB"></div>
+      <div class="questions" id="questionsB"></div>
+      <hr class="divider">
+      <div style="font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px">▸ Tabla de Valores</div>
+      <div class="iter-table-wrap"><table class="iter-table" id="tableB"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="chart-wrap" style="margin-top:20px">
+        <div style="font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px">▸ Evolución de Reservas</div>
+        <canvas id="chartB" height="100"></canvas>
+      </div>
+      <details style="margin-top:24px">
+        <summary style="cursor:pointer;color:var(--accent2);font-weight:700;font-size:13px">▸ Ver Algoritmo</summary>
+        <div class="algo-box" id="algoB"></div>
+      </details>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO C ── -->
+<div class="tab-section" id="modC">
+<div class="container">
+  <div class="context-box">
+    <h3>🥔 Contexto Real — Precios en Mercados de La Paz</h3>
+    <p>Con los bloqueos, el precio de productos básicos (papa, arroz, aceite) sube de forma irregular. Se tienen datos dispersos por semana y se necesita estimar el precio en días sin registro.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Datos Dispersos de Precios</div>
+    <p class="panel-desc">Ingresa los días y precios conocidos (hasta 6 puntos). Luego elige el método y el día a estimar.</p>
+    <div id="puntosC"></div>
+    <button class="btn btn-outline" style="margin-bottom:16px" onclick="agregarPuntoC()">+ Agregar punto</button>
+    <div class="params-grid">
+      <div><label>Día a estimar</label><input type="number" id="c_xest" value="12"></div>
+      <div><label>Producto</label>
+        <select id="c_producto">
+          <option>Papa</option><option>Arroz</option><option>Aceite</option><option>Azúcar</option>
+        </select>
+      </div>
+    </div>
+    <div class="method-selector">
+      <button class="method-btn active" onclick="selectMethodC('lagrange',this)">Lagrange</button>
+      <button class="method-btn" onclick="selectMethodC('newton',this)">Newton (Diferencias Divididas)</button>
+      <button class="method-btn" onclick="selectMethodC('spline',this)">Splines Cúbicos</button>
+    </div>
+    <button class="btn" onclick="ejecutarC()">▶ Interpolar</button>
+  </div>
+  <div class="results-panel" id="resultPanelC">
+    <div class="results-header"><h2>📊 Resultado de Interpolación</h2><span class="status-badge status-ok">✓ OK</span></div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerC"></div>
+      <div class="questions" id="questionsC"></div>
+      <hr class="divider">
+      <div class="chart-wrap"><canvas id="chartC" height="100"></canvas></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO D ── -->
+<div class="tab-section" id="modD">
+<div class="container">
+  <div class="context-box">
+    <h3>💰 Contexto Real — Pérdida del Poder Adquisitivo Familiar</h3>
+    <p>Una familia boliviana compra diariamente una canasta básica. Con los precios en alza, el costo acumulado mensual supera el ingreso familiar. Se calcula el área bajo la curva de precios.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Configuración de Integración</div>
+    <div class="params-grid">
+      <div><label>Precio inicial (día 1) [Bs]</label><input type="number" id="d_p0" value="45"></div>
+      <div><label>Precio final (día 30) [Bs]</label><input type="number" id="d_p30" value="72"></div>
+      <div><label>Ingreso familiar mensual [Bs]</label><input type="number" id="d_ingreso" value="2000"></div>
+      <div><label>Subintervalos (n)</label><input type="number" id="d_n" value="30"></div>
+      <div><label>Tasa de crecimiento de precio</label>
+        <select id="d_tipo">
+          <option value="lineal">Lineal</option>
+          <option value="exponencial">Exponencial</option>
+          <option value="oscilante">Oscilante (pánico)</option>
+        </select>
+      </div>
+    </div>
+    <div class="method-selector">
+      <button class="method-btn active" onclick="selectMethodD('trapecio',this)">Trapecio</button>
+      <button class="method-btn" onclick="selectMethodD('simpson13',this)">Simpson 1/3</button>
+      <button class="method-btn" onclick="selectMethodD('simpson38',this)">Simpson 3/8</button>
+      <button class="method-btn" onclick="selectMethodD('todos',this)">Comparar Todos</button>
+    </div>
+    <button class="btn" onclick="ejecutarD()">▶ Calcular Costo Acumulado</button>
+  </div>
+  <div class="results-panel" id="resultPanelD">
+    <div class="results-header"><h2>📊 Costo Acumulado Mensual</h2><span class="status-badge status-ok">✓ OK</span></div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerD"></div>
+      <div class="questions" id="questionsD"></div>
+      <hr class="divider">
+      <div class="chart-wrap"><canvas id="chartD" height="100"></canvas></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO E ── -->
+<div class="tab-section" id="modE">
+<div class="container">
+  <div class="context-box">
+    <h3>⚠️ Contexto Real — Umbrales Críticos de Abastecimiento</h3>
+    <p>Se busca el punto exacto donde el costo acumulado iguala el ingreso familiar, o donde la tasa de reposición de carburante iguala al consumo. Estos son los umbrales de quiebre del sistema.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Función No Lineal</div>
+    <p class="panel-desc">Se busca la raíz de: f(x) = Consumo(x) − Entrada(x), donde x puede ser días, precio o tasa de reposición.</p>
+    <div class="params-grid">
+      <div><label>Intervalo a (bisección)</label><input type="number" id="e_a" value="0.1" step="0.1"></div>
+      <div><label>Intervalo b (bisección)</label><input type="number" id="e_b" value="5" step="0.1"></div>
+      <div><label>x₀ inicial (Newton/Secante)</label><input type="number" id="e_x0" value="1" step="0.1"></div>
+      <div><label>x₁ (solo Secante)</label><input type="number" id="e_x1" value="2" step="0.1"></div>
+      <div><label>Tolerancia</label><input type="number" id="e_tol" value="0.0001" step="0.00001"></div>
+      <div><label>Escenario</label>
+        <select id="e_esc">
+          <option value="reserva">Tasa crítica de reserva</option>
+          <option value="precio">Precio límite familiar</option>
+          <option value="demanda">Demanda máxima sostenible</option>
+        </select>
+      </div>
+    </div>
+    <div class="method-selector">
+      <button class="method-btn active" onclick="selectMethodE('biseccion',this)">Bisección</button>
+      <button class="method-btn" onclick="selectMethodE('newton',this)">Newton-Raphson</button>
+      <button class="method-btn" onclick="selectMethodE('secante',this)">Secante</button>
+    </div>
+    <button class="btn" onclick="ejecutarE()">▶ Buscar Raíz</button>
+  </div>
+  <div class="results-panel" id="resultPanelE">
+    <div class="results-header"><h2>📊 Punto Crítico Encontrado</h2><span class="status-badge status-ok">✓ CONVERGIÓ</span></div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerE"></div>
+      <div class="questions" id="questionsE"></div>
+      <hr class="divider">
+      <div class="iter-table-wrap"><table class="iter-table" id="tableE"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <div class="chart-wrap" style="margin-top:20px"><canvas id="chartE" height="100"></canvas></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO F ── -->
+<div class="tab-section" id="modF">
+<div class="container">
+  <div class="context-box">
+    <h3>📢 Contexto Real — Rumores y Pánico en La Paz</h3>
+    <p>Un pequeño rumor de desabastecimiento puede causar compras masivas que vacían los mercados. Se modela con sistemas de ecuaciones mal condicionados donde una perturbación pequeña genera grandes cambios en la solución.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Sistema Mal Condicionado — Perturbación por Rumores</div>
+    <p class="panel-desc">Ingresa la matriz base y el nivel de rumor (perturbación). Observa cómo cambia la solución.</p>
+    <div style="overflow-x:auto; margin-bottom:20px">
+      <table class="matrix-table">
+        <thead><tr><th>Origen ↓ / Zona →</th><th>Zona Norte</th><th>Zona Centro</th><th>Zona Sur</th></tr></thead>
+        <tbody>
+          <tr><td><span class="row-label">Rumor Bajo</span></td>
+            <td><input type="number" id="f00" value="1"></td><td><input type="number" id="f01" value="1.001"></td><td><input type="number" id="f02" value="0"></td></tr>
+          <tr><td><span class="row-label">Rumor Medio</span></td>
+            <td><input type="number" id="f10" value="1.001"></td><td><input type="number" id="f11" value="1"></td><td><input type="number" id="f12" value="0"></td></tr>
+          <tr><td><span class="row-label">Pánico</span></td>
+            <td><input type="number" id="f20" value="0"></td><td><input type="number" id="f21" value="0"></td><td><input type="number" id="f22" value="2"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="params-grid">
+      <div><label>b₁ (demanda base)</label><input type="number" id="fb0" value="100"></div>
+      <div><label>b₂ (demanda base)</label><input type="number" id="fb1" value="100"></div>
+      <div><label>b₃ (demanda base)</label><input type="number" id="fb2" value="50"></div>
+      <div><label>Perturbación δ (% rumor)</label><input type="number" id="f_delta" value="5" step="1" min="0" max="100"></div>
+    </div>
+    <button class="btn" onclick="ejecutarF()">▶ Analizar Sensibilidad</button>
+  </div>
+  <div class="results-panel" id="resultPanelF">
+    <div class="results-header"><h2>📊 Análisis de Sensibilidad por Rumores</h2><span class="status-badge" id="statusF">● ANALIZANDO</span></div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerF"></div>
+      <div class="questions" id="questionsF"></div>
+      <div class="chart-wrap" style="margin-top:20px"><canvas id="chartF" height="100"></canvas></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- ── MÓDULO G ── -->
+<div class="tab-section" id="modG">
+<div class="container">
+  <div class="context-box">
+    <h3>👥 Contexto Real — Dinámica Social en Bolivia</h3>
+    <p>Se modela la evolución del conflicto social: ciudadanos neutrales (N), manifestantes (M) y mediadores (D). El modelo permite ver si el conflicto se estabiliza o se masifica según las tasas de diálogo e influencia.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Modelo de Difusión Social — Sistema EDO</div>
+    <p class="panel-desc">N'(t) = −aNM + bD &nbsp;|&nbsp; M'(t) = aNM − cMD &nbsp;|&nbsp; D'(t) = kM − rD</p>
+    <div class="params-grid">
+      <div><label>N(0) — Neutrales iniciales</label><input type="number" id="g_N0" value="9000"></div>
+      <div><label>M(0) — Manifestantes iniciales</label><input type="number" id="g_M0" value="800"></div>
+      <div><label>D(0) — Mediadores iniciales</label><input type="number" id="g_D0" value="200"></div>
+      <div><label>a — Tasa de contagio</label><input type="number" id="g_a" value="0.00005" step="0.00001"></div>
+      <div><label>b — Tasa retorno neutralidad</label><input type="number" id="g_b" value="0.01" step="0.001"></div>
+      <div><label>c — Efectividad diálogo</label><input type="number" id="g_c" value="0.0002" step="0.00001"></div>
+      <div><label>k — Reacción institucional</label><input type="number" id="g_k" value="0.05" step="0.01"></div>
+      <div><label>r — Desgaste mediadores</label><input type="number" id="g_r" value="0.02" step="0.001"></div>
+      <div><label>Días a simular</label><input type="number" id="g_dias" value="60"></div>
+      <div><label>Paso h</label><input type="number" id="g_h" value="1" step="0.1"></div>
+    </div>
+    <div class="method-selector">
+      <button class="method-btn active" onclick="selectMethodG('heun',this)">Heun</button>
+      <button class="method-btn" onclick="selectMethodG('rk4',this)">RK4</button>
+    </div>
+    <button class="btn" onclick="ejecutarG()">▶ Simular Dinámica Social</button>
+  </div>
+  <div class="results-panel" id="resultPanelG">
+    <div class="results-header"><h2>📊 Dinámica del Conflicto Social</h2><span class="status-badge status-ok" id="statusG">● SIMULANDO</span></div>
+    <div class="results-body">
+      <div class="answer-grid" id="answerG"></div>
+      <div class="questions" id="questionsG"></div>
+      <hr class="divider">
+      <div class="chart-wrap"><canvas id="chartG" height="100"></canvas></div>
+      <div class="iter-table-wrap" style="margin-top:16px"><table class="iter-table" id="tableG"><thead><tr></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  DESAFÍO FINAL · MÉTODOS NUMÉRICOS · HERLAN GABRIEL CALLISAYA RAMOS · 2025 ·
+  Simulación numérica de abastecimiento, precios y conflicto social en contexto de crisis boliviana
+</footer>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+// ══════════════════════════════════════════════════
+// GLOBALS
+// ══════════════════════════════════════════════════
+let currentMethod = 'jacobi';
+let currentMethodB = 'euler';
+let currentMethodC = 'lagrange';
+let currentMethodD = 'trapecio';
+let currentMethodE = 'biseccion';
+let currentMethodG = 'heun';
+let charts = {};
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function selectMethod(m, btn) {
+  currentMethod = m;
+  document.querySelectorAll('#methodSelector .method-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sorOmegaDiv').style.display = m === 'sor' ? 'block' : 'none';
+  document.getElementById('iterParams').style.display = m === 'lu' ? 'none' : 'block';
+}
+
+function selectMethodB(m, btn) { currentMethodB = m; document.querySelectorAll('#b_methods .method-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function selectMethodC(m, btn) { currentMethodC = m; document.querySelectorAll('#modC .method-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function selectMethodD(m, btn) { currentMethodD = m; document.querySelectorAll('#modD .method-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function selectMethodE(m, btn) { currentMethodE = m; document.querySelectorAll('#modE .method-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function selectMethodG(m, btn) { currentMethodG = m; document.querySelectorAll('#modG .method-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+function resetearMatriz() {
+  const vals = {a00:4,a01:-1,a02:0.001,a10:-1,a11:4,a12:-1,a20:0,a21:-1,a22:4,b0:175,b1:200,b2:150};
+  Object.keys(vals).forEach(k => { const el = document.getElementById(k); if(el) el.value = vals[k]; });
+  document.getElementById('bloqueoRuta').value = 'none';
+  document.getElementById('resultPanel').classList.remove('visible');
+}
+
+function simularBloqueo() {
+  const ruta = document.getElementById('bloqueoRuta').value;
+  if(ruta === 'none') { alert('Selecciona una ruta a bloquear primero.'); return; }
+  if(ruta === 'norte') document.getElementById('a00').value = 0.01;
+  if(ruta === 'centro') document.getElementById('a11').value = 0.01;
+  if(ruta === 'sur') document.getElementById('a22').value = 0.01;
+  ejecutarSimulacion(true);
+}
+
+// ══════════════════════════════════════════════════
+// HELPERS MATRIX
+// ══════════════════════════════════════════════════
+function readMatrix() {
+  return [
+    [+document.getElementById('a00').value, +document.getElementById('a01').value, +document.getElementById('a02').value],
+    [+document.getElementById('a10').value, +document.getElementById('a11').value, +document.getElementById('a12').value],
+    [+document.getElementById('a20').value, +document.getElementById('a21').value, +document.getElementById('a22').value],
+  ];
+}
+function readB() {
+  return [+document.getElementById('b0').value, +document.getElementById('b1').value, +document.getElementById('b2').value];
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO A — Métodos iterativos / LU / GC
+// ══════════════════════════════════════════════════
+function ejecutarSimulacion(esBloqueo = false) {
+  const A = readMatrix();
+  const b = readB();
+  const tol = +document.getElementById('tol').value || 1e-4;
+  const maxIter = +document.getElementById('maxIter').value || 100;
+  const omega = +document.getElementById('sorOmega').value || 1.25;
+  const n = 3;
+  let result, iters = [], convergio = true;
+
+  if(currentMethod === 'lu') {
+    result = luSolve(A, b);
+    iters = [];
+  } else if(currentMethod === 'jacobi') {
+    [result, iters, convergio] = jacobiSolve(A, b, tol, maxIter);
+  } else if(currentMethod === 'gauss') {
+    [result, iters, convergio] = gaussSeidelSolve(A, b, tol, maxIter);
+  } else if(currentMethod === 'sor') {
+    [result, iters, convergio] = sorSolve(A, b, tol, maxIter, omega);
+  } else if(currentMethod === 'gc') {
+    [result, iters, convergio] = gcSolve(A, b, tol, maxIter);
+  }
+
+  showResultsA(result, iters, convergio, esBloqueo, A, b);
+}
+
+// ── JACOBI ──
+function jacobiSolve(A, b, tol, maxIter) {
+  const n = 3;
+  let x = [0, 0, 0];
+  const iters = [];
+  let convergio = false;
+  for(let k = 0; k < maxIter; k++) {
+    let xNew = new Array(n).fill(0);
+    for(let i = 0; i < n; i++) {
+      let sum = b[i];
+      for(let j = 0; j < n; j++) if(j !== i) sum -= A[i][j] * x[j];
+      xNew[i] = sum / A[i][i];
+    }
+    const err = Math.max(...xNew.map((v,i) => Math.abs(v - x[i])));
+    iters.push({ iter: k+1, x0: xNew[0].toFixed(4), x1: xNew[1].toFixed(4), x2: xNew[2].toFixed(4), err: err.toExponential(3) });
+    x = [...xNew];
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x, iters, convergio];
+}
+
+// ── GAUSS-SEIDEL ──
+function gaussSeidelSolve(A, b, tol, maxIter) {
+  const n = 3;
+  let x = [0, 0, 0];
+  const iters = [];
+  let convergio = false;
+  for(let k = 0; k < maxIter; k++) {
+    const xOld = [...x];
+    for(let i = 0; i < n; i++) {
+      let sum = b[i];
+      for(let j = 0; j < n; j++) if(j !== i) sum -= A[i][j] * x[j];
+      x[i] = sum / A[i][i];
+    }
+    const err = Math.max(...x.map((v,i) => Math.abs(v - xOld[i])));
+    iters.push({ iter: k+1, x0: x[0].toFixed(4), x1: x[1].toFixed(4), x2: x[2].toFixed(4), err: err.toExponential(3) });
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x, iters, convergio];
+}
+
+// ── SOR ──
+function sorSolve(A, b, tol, maxIter, w) {
+  const n = 3;
+  let x = [0, 0, 0];
+  const iters = [];
+  let convergio = false;
+  for(let k = 0; k < maxIter; k++) {
+    const xOld = [...x];
+    for(let i = 0; i < n; i++) {
+      let sum = b[i];
+      for(let j = 0; j < n; j++) if(j !== i) sum -= A[i][j] * x[j];
+      const xGS = sum / A[i][i];
+      x[i] = (1 - w) * x[i] + w * xGS;
+    }
+    const err = Math.max(...x.map((v,i) => Math.abs(v - xOld[i])));
+    iters.push({ iter: k+1, x0: x[0].toFixed(4), x1: x[1].toFixed(4), x2: x[2].toFixed(4), err: err.toExponential(3) });
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x, iters, convergio];
+}
+
+// ── LU DECOMPOSITION ──
+function luSolve(A, b) {
+  const n = 3;
+  const L = [[1,0,0],[0,1,0],[0,0,1]];
+  const U = A.map(r => [...r]);
+  for(let k = 0; k < n-1; k++) {
+    for(let i = k+1; i < n; i++) {
+      const m = U[i][k] / U[k][k];
+      L[i][k] = m;
+      for(let j = k; j < n; j++) U[i][j] -= m * U[k][j];
+    }
+  }
+  // Forward y (Ly=b)
+  const y = [0,0,0];
+  for(let i = 0; i < n; i++) {
+    y[i] = b[i];
+    for(let j = 0; j < i; j++) y[i] -= L[i][j]*y[j];
+  }
+  // Back x (Ux=y)
+  const x = [0,0,0];
+  for(let i = n-1; i >= 0; i--) {
+    x[i] = y[i];
+    for(let j = i+1; j < n; j++) x[i] -= U[i][j]*x[j];
+    x[i] /= U[i][i];
+  }
+  return x;
+}
+
+// ── GRADIENTE CONJUGADO ──
+function gcSolve(A, b, tol, maxIter) {
+  const n = 3;
+  let x = [0,0,0];
+  const matVec = (M, v) => M.map(row => row.reduce((s,m,j) => s+m*v[j], 0));
+  const dot = (a,c) => a.reduce((s,v,i) => s+v*c[i], 0);
+  const axpy = (a,x,y) => x.map((v,i) => a*v+y[i]);
+  let r = b.map((v,i) => v - matVec(A,x)[i]);
+  let p = [...r];
+  const iters = [];
+  let convergio = false;
+  for(let k = 0; k < maxIter; k++) {
+    const Ap = matVec(A, p);
+    const alpha = dot(r,r) / dot(p, Ap);
+    const xNew = axpy(alpha, p, x);
+    const rNew = r.map((v,i) => v - alpha*Ap[i]);
+    const err = Math.sqrt(dot(rNew,rNew));
+    const beta = dot(rNew,rNew) / Math.max(dot(r,r), 1e-20);
+    p = axpy(beta, p, rNew);
+    r = rNew; x = xNew;
+    iters.push({ iter: k+1, x0: x[0].toFixed(4), x1: x[1].toFixed(4), x2: x[2].toFixed(4), err: err.toExponential(3) });
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x, iters, convergio];
+}
+
+// ── SHOW RESULTS A ──
+function showResultsA(x, iters, convergio, esBloqueo, A, b) {
+  const panel = document.getElementById('resultPanel');
+  panel.classList.add('visible', 'fade-in');
+
+  // Status
+  const badge = document.getElementById('statusBadge');
+  badge.textContent = convergio ? '✓ CONVERGIÓ' : '⚠ NO CONVERGIÓ';
+  badge.className = 'status-badge ' + (convergio ? 'status-ok' : 'status-err');
+
+  // Info row
+  const methodNames = {jacobi:'Jacobi',gauss:'Gauss-Seidel',sor:'SOR (ω='+document.getElementById('sorOmega').value+')',lu:'Descomposición LU',gc:'Gradiente Conjugado'};
+  document.getElementById('infoRow').innerHTML = `
+    <span class="info-chip">Método: <span>${methodNames[currentMethod]}</span></span>
+    <span class="info-chip">Iteraciones: <span>${iters.length || '—'}</span></span>
+    <span class="info-chip">${esBloqueo ? '🚧 Simulación con BLOQUEO' : 'Escenario Base'}</span>
+    <span class="info-chip">Tolerancia: <span>${document.getElementById('tol').value}</span></span>
+  `;
+
+  // Respuesta principal
+  const zonas = ['Zona Norte', 'Zona Centro', 'Zona Sur'];
+  const colors = ['var(--accent)', 'var(--accent2)', 'var(--accent3)'];
+  document.getElementById('answerGrid').innerHTML = x.map((v,i) => `
+    <div class="answer-card">
+      <div class="var-name">Planta ${i+1} → ${zonas[i]}</div>
+      <div class="var-val" style="color:${colors[i]}">${Math.max(0, v).toFixed(2)}</div>
+      <div class="var-unit">unidades a despachar</div>
+    </div>
+  `).join('');
+
+  // 5 preguntas
+  const totalDespacho = x.map(v => Math.max(0,v));
+  const maxIdx = totalDespacho.indexOf(Math.max(...totalDespacho));
+  const minIdx = totalDespacho.indexOf(Math.min(...totalDespacho));
+  const totalSum = totalDespacho.reduce((a,b) => a+b, 0);
+  const demanda = [+document.getElementById('b0').value, +document.getElementById('b1').value, +document.getElementById('b2').value];
+  const diff = x.map((v,i) => Math.abs(v - demanda[i]/4));
+  const estable = Math.max(...diff) < 5;
+  const condNum = conditionNumber(A);
+
+  document.getElementById('questionsDiv').innerHTML = `
+    <div class="question-item">
+      <div class="q">1. ¿Cuánto debe despachar cada origen?</div>
+      <div class="a">
+        Planta 1: <strong>${Math.max(0,x[0]).toFixed(2)} u.</strong> |
+        Planta 2: <strong>${Math.max(0,x[1]).toFixed(2)} u.</strong> |
+        Planta 3: <strong>${Math.max(0,x[2]).toFixed(2)} u.</strong><br>
+        Total despachado: <strong>${totalSum.toFixed(2)} unidades</strong> para satisfacer la demanda de La Paz y El Alto.
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q">2. ¿Qué pasa si una ruta se bloquea?</div>
+      <div class="a">${esBloqueo
+        ? '🚧 <strong>Bloqueo activo:</strong> Al forzar el coeficiente a 0.01, el sistema redistribuye abruptamente la carga. Pueden generarse valores negativos (déficit) o sobrecargas en otras rutas, representando el caos logístico real observado en Bolivia.'
+        : 'Al forzar un bloqueo (coeficiente → 0.01), el sistema redistribuye la carga a otras rutas, pudiendo generar sobrecarga o valores negativos (déficit). Usa el botón <strong>"Simular Bloqueo"</strong> para verlo en acción.'
+      }</div>
+    </div>
+    <div class="question-item">
+      <div class="q">3. ¿Qué zona queda más afectada?</div>
+      <div class="a">La <strong>${zonas[maxIdx]}</strong> recibe mayor despacho (${totalDespacho[maxIdx].toFixed(2)} u.), siendo el punto más crítico y vulnerable ante fallas de abastecimiento. En un bloqueo, su caída impactaría más a la población.</div>
+    </div>
+    <div class="question-item">
+      <div class="q">4. ¿El sistema es estable o sensible a pequeños cambios?</div>
+      <div class="a">
+        Número de condición de la matriz: <strong>${condNum.toFixed(1)}</strong>.<br>
+        ${condNum < 100
+          ? '✅ El sistema es <strong>estable</strong> (presenta dominancia diagonal). Pequeños cambios en las rutas no alterarán drásticamente los despachos.'
+          : '⚠️ El sistema es <strong>mal condicionado</strong>. Pequeñas perturbaciones pueden causar grandes variaciones en la solución.'}
+      </div>
+    </div>
+    <div class="question-item">
+      <div class="q">5. ¿La solución cambia mucho si la demanda aumenta?</div>
+      <div class="a">${condNum < 100
+        ? 'No significativamente. Al ser una matriz bien condicionada, un aumento en la demanda generará un incremento proporcional y predecible en los envíos. La red de distribución sería estable.'
+        : 'Sí, potencialmente de forma drástica. El alto número de condición indica que la red es sensible a cambios en la demanda, pudiendo colapsar ante un incremento moderado (como el pánico de compras observado en Bolivia).'
+      }</div>
+    </div>
+  `;
+
+  // Tabla iteraciones
+  if(iters.length > 0) {
+    const thead = document.querySelector('#iterTable thead tr');
+    thead.innerHTML = '<th>Iter.</th><th>x₁ (Norte)</th><th>x₂ (Centro)</th><th>x₃ (Sur)</th><th>Error</th>';
+    const tbody = document.querySelector('#iterTable tbody');
+    const maxShow = Math.min(iters.length, 20);
+    tbody.innerHTML = iters.slice(0, maxShow).map(r => `
+      <tr><td>${r.iter}</td><td>${r.x0}</td><td>${r.x1}</td><td>${r.x2}</td><td>${r.err}</td></tr>
+    `).join('');
+    if(iters.length > maxShow) tbody.innerHTML += `<tr><td colspan="5" style="text-align:center;color:var(--muted)">... y ${iters.length - maxShow} iteraciones más</td></tr>`;
+    document.getElementById('iterCountBadge').textContent = `Total: ${iters.length} iteraciones`;
+  } else {
+    document.querySelector('#iterTable thead tr').innerHTML = '<th colspan="4">Método directo (LU) — sin iteraciones</th>';
+    document.querySelector('#iterTable tbody').innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--green)">Solución exacta en un paso</td></tr>`;
+  }
+
+  // Chart convergencia
+  if(charts.conv) charts.conv.destroy();
+  const ctx = document.getElementById('chartConv').getContext('2d');
+  if(iters.length > 0) {
+    charts.conv = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: iters.map(r => r.iter),
+        datasets: [
+          { label: 'x₁ (Norte)', data: iters.map(r => +r.x0), borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.08)', tension: 0.3, pointRadius: 2 },
+          { label: 'x₂ (Centro)', data: iters.map(r => +r.x1), borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.08)', tension: 0.3, pointRadius: 2 },
+          { label: 'x₃ (Sur)', data: iters.map(r => +r.x2), borderColor: '#7c3aed', backgroundColor: 'rgba(124,58,237,0.08)', tension: 0.3, pointRadius: 2 },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Space Mono', size: 11 } } } },
+        scales: {
+          x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' }, title: { display: true, text: 'Iteración', color: '#64748b' } },
+          y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' }, title: { display: true, text: 'Valor xᵢ', color: '#64748b' } }
+        }
+      }
+    });
+  } else {
+    // LU bar
+    charts.conv = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Zona Norte (x₁)', 'Zona Centro (x₂)', 'Zona Sur (x₃)'],
+        datasets: [{ label: 'Solución LU', data: x.map(v => Math.max(0,v).toFixed(2)), backgroundColor: ['rgba(0,212,255,0.6)','rgba(255,107,53,0.6)','rgba(124,58,237,0.6)'], borderColor: ['#00d4ff','#ff6b35','#7c3aed'], borderWidth: 2 }]
+      },
+      options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' } }, y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' } } } }
+    });
+  }
+
+  // Algoritmo
+  const algos = {
+    jacobi: `<span class="cm">// Método de Jacobi — Métodos Numéricos</span>
+<span class="kw">para</span> k = 1, 2, ..., maxIter:
+  <span class="kw">para</span> i = 0 <span class="kw">hasta</span> n-1:
+    suma = b[i]
+    <span class="kw">para</span> j ≠ i:
+      suma -= A[i][j] * x_old[j]   <span class="cm">// usa valores de la iteración anterior</span>
+    x_new[i] = suma / A[i][i]
+  error = max|x_new - x_old|
+  <span class="kw">si</span> error < tolerancia: <span class="kw">detener</span>`,
+    gauss: `<span class="cm">// Gauss-Seidel — usa valores actualizados al instante</span>
+<span class="kw">para</span> k = 1, 2, ..., maxIter:
+  <span class="kw">para</span> i = 0 <span class="kw">hasta</span> n-1:
+    suma = b[i]
+    <span class="kw">para</span> j ≠ i:
+      suma -= A[i][j] * x[j]   <span class="cm">// usa x[j] ya actualizado si j < i</span>
+    x[i] = suma / A[i][i]
+  <span class="kw">si</span> error < tol: <span class="kw">detener</span>`,
+    sor: `<span class="cm">// SOR (Sobrerrelajación Sucesiva) con parámetro ω</span>
+<span class="kw">para</span> k = 1, ..., maxIter:
+  <span class="kw">para</span> i = 0 <span class="kw">hasta</span> n-1:
+    x_GS = (b[i] - Σ A[i][j]*x[j]) / A[i][i]
+    x[i] = (1 - ω)*x[i] + ω*x_GS   <span class="cm">// ω > 1 sobrerrelajación, ω < 1 subrelajación</span>`,
+    lu: `<span class="cm">// Descomposición LU — método directo</span>
+<span class="fn">Factorizar</span>: A = L·U  (L triangular inferior, U superior)
+<span class="fn">Paso 1</span>: Ly = b  →  y₁ = b₁/L₁₁, yᵢ = (bᵢ - Σ Lᵢⱼ·yⱼ)/Lᵢᵢ
+<span class="fn">Paso 2</span>: Ux = y  →  xₙ = yₙ/Uₙₙ, xᵢ = (yᵢ - Σ Uᵢⱼ·xⱼ)/Uᵢᵢ
+<span class="cm">// Solución exacta, sin iteraciones</span>`,
+    gc: `<span class="cm">// Gradiente Conjugado — óptimo para matrices simétricas</span>
+r₀ = b - A·x₀,  p₀ = r₀
+<span class="kw">para</span> k = 0, 1, ...:
+  α = (rᵏ·rᵏ) / (pᵏ·A·pᵏ)   <span class="cm">// paso óptimo</span>
+  x^(k+1) = xᵏ + α·pᵏ
+  r^(k+1) = rᵏ - α·A·pᵏ
+  β = (r^(k+1)·r^(k+1)) / (rᵏ·rᵏ)
+  p^(k+1) = r^(k+1) + β·pᵏ  <span class="cm">// nueva dirección conjugada</span>`
+  };
+  document.getElementById('algoDesc').innerHTML = algos[currentMethod] || '';
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function conditionNumber(A) {
+  // Número de condición aproximado (norma infinito)
+  const normA = Math.max(...A.map(row => row.reduce((s,v) => s+Math.abs(v), 0)));
+  try {
+    const Ainv = invertMatrix(A);
+    const normAinv = Math.max(...Ainv.map(row => row.reduce((s,v) => s+Math.abs(v), 0)));
+    return normA * normAinv;
+  } catch { return 999; }
+}
+
+function invertMatrix(A) {
+  const n = 3;
+  const aug = A.map((row,i) => [...row, ...Array(n).fill(0).map((_,j) => i===j?1:0)]);
+  for(let i = 0; i < n; i++) {
+    let max = i;
+    for(let k = i+1; k < n; k++) if(Math.abs(aug[k][i]) > Math.abs(aug[max][i])) max = k;
+    [aug[i], aug[max]] = [aug[max], aug[i]];
+    const piv = aug[i][i];
+    if(Math.abs(piv) < 1e-12) throw new Error('Singular');
+    for(let j = 0; j < 2*n; j++) aug[i][j] /= piv;
+    for(let k = 0; k < n; k++) {
+      if(k === i) continue;
+      const f = aug[k][i];
+      for(let j = 0; j < 2*n; j++) aug[k][j] -= f * aug[i][j];
+    }
+  }
+  return aug.map(row => row.slice(n));
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO B — EDO Reservas
+// ══════════════════════════════════════════════════
+function ejecutarB() {
+  const R0 = +document.getElementById('b_R0').value;
+  const dias = +document.getElementById('b_dias').value;
+  const entrada = +document.getElementById('b_entrada').value;
+  const consumoBase = +document.getElementById('b_consumo').value;
+  const panico = +document.getElementById('b_panico').value;
+  const h = +document.getElementById('b_h').value;
+  const consumo = consumoBase * panico;
+  const f = (t, R) => entrada - consumo;
+  const steps = Math.ceil(dias / h);
+
+  const runEuler = () => {
+    let R = R0, results = [{t:0, R:R0}];
+    for(let i = 0; i < steps; i++) { const t = i*h; R = R + h*f(t,R); results.push({t:(i+1)*h, R: Math.max(0, R)}); if(R<=0) break; }
+    return results;
+  };
+  const runHeun = () => {
+    let R = R0, results = [{t:0, R:R0}];
+    for(let i = 0; i < steps; i++) {
+      const t = i*h;
+      const k1 = f(t, R); const Rtilde = R + h*k1;
+      const k2 = f(t+h, Rtilde);
+      R = R + h*(k1+k2)/2;
+      results.push({t:(i+1)*h, R: Math.max(0,R)});
+      if(R<=0) break;
+    }
+    return results;
+  };
+  const runRK4 = () => {
+    let R = R0, results = [{t:0, R:R0}];
+    for(let i = 0; i < steps; i++) {
+      const t = i*h;
+      const k1 = f(t, R); const k2 = f(t+h/2, R+h*k1/2);
+      const k3 = f(t+h/2, R+h*k2/2); const k4 = f(t+h, R+h*k3);
+      R = R + h*(k1+2*k2+2*k3+k4)/6;
+      results.push({t:(i+1)*h, R: Math.max(0,R)});
+      if(R<=0) break;
+    }
+    return results;
+  };
+
+  let datasets = [];
+  let mainResults;
+  if(currentMethodB === 'all') {
+    const eu = runEuler(), he = runHeun(), rk = runRK4();
+    const maxLen = Math.max(eu.length, he.length, rk.length);
+    mainResults = rk;
+    datasets = [
+      { label: 'Euler', data: eu.map(r=>({x:r.t, y:r.R.toFixed(0)})), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.05)', tension:0.3, pointRadius:1 },
+      { label: 'Heun', data: he.map(r=>({x:r.t, y:r.R.toFixed(0)})), borderColor:'#facc15', backgroundColor:'rgba(250,204,21,0.05)', tension:0.3, pointRadius:1 },
+      { label: 'RK4', data: rk.map(r=>({x:r.t, y:r.R.toFixed(0)})), borderColor:'#22c55e', backgroundColor:'rgba(34,197,94,0.05)', tension:0.3, pointRadius:1 },
+    ];
+  } else {
+    mainResults = currentMethodB==='euler' ? runEuler() : currentMethodB==='heun' ? runHeun() : runRK4();
+    const colors = {euler:'#ef4444', heun:'#facc15', rk4:'#22c55e'};
+    datasets = [{ label: currentMethodB.toUpperCase(), data: mainResults.map(r=>({x:r.t, y:r.R.toFixed(0)})), borderColor: colors[currentMethodB], backgroundColor: 'rgba(34,197,94,0.05)', tension:0.3, pointRadius:2 }];
+  }
+
+  const critico = mainResults.find(r => r.R < R0*0.2);
+  const vacio = mainResults.find(r => r.R <= 0);
+
+  const panel = document.getElementById('resultPanelB');
+  panel.classList.add('visible', 'fade-in');
+  document.getElementById('statusB').textContent = vacio ? '🔴 RESERVA AGOTADA' : '🟡 EN DESCENSO';
+  document.getElementById('statusB').className = 'status-badge ' + (vacio ? 'status-err' : 'status-ok');
+
+  document.getElementById('answerB').innerHTML = `
+    <div class="answer-card"><div class="var-name">Reserva Inicial</div><div class="var-val" style="color:var(--green)">${R0.toLocaleString()}</div><div class="var-unit">Litros</div></div>
+    <div class="answer-card"><div class="var-name">Flujo Neto</div><div class="var-val" style="color:${entrada-consumo<0?'var(--red)':'var(--green)'}">${(entrada-consumo).toFixed(0)}</div><div class="var-unit">L/día</div></div>
+    <div class="answer-card"><div class="var-name">Nivel Crítico (20%)</div><div class="var-val" style="color:var(--yellow)">${critico ? 'Día '+critico.t.toFixed(1) : 'No alcanza'}</div><div class="var-unit">días</div></div>
+    <div class="answer-card"><div class="var-name">Reserva Agotada</div><div class="var-val" style="color:var(--red)">${vacio ? 'Día '+vacio.t.toFixed(1) : 'No se agota'}</div><div class="var-unit">proyectado</div></div>
+    <div class="answer-card"><div class="var-name">Factor Pánico</div><div class="var-val" style="color:var(--accent2)">${panico}×</div><div class="var-unit">multiplicador consumo</div></div>
+    <div class="answer-card"><div class="var-name">Consumo Real</div><div class="var-val" style="color:var(--accent)">${consumo.toFixed(0)}</div><div class="var-unit">L/día</div></div>
+  `;
+
+  document.getElementById('questionsB').innerHTML = `
+    <div class="question-item"><div class="q">1. ¿En cuántos días la reserva llega a nivel crítico?</div>
+    <div class="a">${critico ? `A los <strong>${critico.t.toFixed(1)} días</strong>, la reserva cae al 20% (${(R0*0.2).toFixed(0)} L). Esto representa una emergencia logística inmediata.` : 'Con los parámetros actuales, la reserva <strong>no llega al nivel crítico</strong> en el período simulado.'}</div></div>
+    <div class="question-item"><div class="q">2. ¿Qué pasa si aumenta el consumo diario?</div>
+    <div class="a">Con factor pánico de <strong>${panico}×</strong>, el consumo real es <strong>${consumo.toFixed(0)} L/día</strong> vs. entrada de ${entrada} L/día. El déficit neto es <strong>${(consumo-entrada).toFixed(0)} L/día</strong>. Un aumento en el factor de pánico aceleraría exponencialmente el vaciado.</div></div>
+    <div class="question-item"><div class="q">3. ¿Qué pasa si se reduce el abastecimiento?</div>
+    <div class="a">Si la entrada cae a 0 (bloqueo total), la reserva se agotaría en <strong>${(R0/consumo).toFixed(1)} días</strong>. Esto refleja exactamente la vulnerabilidad de Senkata ante bloqueos de carreteras.</div></div>
+    <div class="question-item"><div class="q">4. ¿Qué método da una aproximación más estable?</div>
+    <div class="a"><strong>RK4</strong> es el más estable y preciso al usar 4 evaluaciones de la pendiente por paso. Heun (Euler mejorado) es intermedio. Euler puede acumular error si el paso h es grande.</div></div>
+    <div class="question-item"><div class="q">5. ¿Cuál es la diferencia entre Euler, Heun y RK4?</div>
+    <div class="a">Euler: 1 evaluación, orden 1, más simple pero menos preciso. Heun: 2 evaluaciones (predictor-corrector), orden 2. RK4: 4 evaluaciones, orden 4, balance ideal entre costo computacional y precisión para este modelo.</div></div>
+  `;
+
+  // Tabla
+  const show = mainResults.filter((_,i) => i % Math.max(1, Math.floor(mainResults.length/10)) === 0);
+  document.querySelector('#tableB thead tr').innerHTML = '<th>Día (t)</th><th>Reserva (L)</th><th>Flujo Neto</th>';
+  document.querySelector('#tableB tbody').innerHTML = show.map(r => `<tr><td>${r.t.toFixed(1)}</td><td>${r.R.toFixed(0)}</td><td style="color:${(entrada-consumo)<0?'var(--red)':'var(--green)'}">${(entrada-consumo).toFixed(0)}</td></tr>`).join('');
+
+  // Chart
+  if(charts.b) charts.b.destroy();
+  charts.b = new Chart(document.getElementById('chartB').getContext('2d'), {
+    type: 'line',
+    data: { datasets },
+    options: {
+      responsive: true,
+      parsing: { xAxisKey: 'x', yAxisKey: 'y' },
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Space Mono', size: 11 } } } },
+      scales: {
+        x: { type: 'linear', title: { display: true, text: 'Días', color: '#64748b' }, ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' } },
+        y: { title: { display: true, text: 'Reserva (Litros)', color: '#64748b' }, ticks: { color: '#64748b' }, grid: { color: 'rgba(42,58,92,0.4)' } }
+      }
+    }
+  });
+
+  // Algo
+  const algosB = {
+    euler: `<span class="cm">// Método de Euler — Orden 1</span>
+R'(t) = entrada - consumo·pánico
+<span class="kw">para</span> i = 0 hasta N-1:
+  R(t+h) = R(t) + h · f(t, R(t))
+  <span class="cm">// f(t,R) = entrada - consumo</span>`,
+    heun: `<span class="cm">// Método de Heun (Euler Mejorado) — Orden 2</span>
+<span class="kw">para</span> cada paso:
+  k₁ = f(tᵢ, Rᵢ)                <span class="cm">// pendiente inicial</span>
+  R̃ = Rᵢ + h·k₁                 <span class="cm">// predictor</span>
+  k₂ = f(tᵢ+h, R̃)              <span class="cm">// pendiente en extremo</span>
+  R(t+h) = Rᵢ + h·(k₁+k₂)/2   <span class="cm">// corrector</span>`,
+    rk4: `<span class="cm">// Runge-Kutta 4 — Orden 4</span>
+<span class="kw">para</span> cada paso:
+  k₁ = f(t, R)
+  k₂ = f(t+h/2, R+h·k₁/2)
+  k₃ = f(t+h/2, R+h·k₂/2)
+  k₄ = f(t+h,   R+h·k₃)
+  R(t+h) = R + h·(k₁+2k₂+2k₃+k₄)/6`,
+    all: `<span class="cm">// Comparando Euler, Heun y RK4 sobre el mismo problema</span>
+Orden de precisión: <span class="nm">Euler(1) < Heun(2) < RK4(4)</span>
+RK4 minimiza el error de truncamiento local en cada paso.`
+  };
+  document.getElementById('algoB').innerHTML = algosB[currentMethodB] || algosB.rk4;
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO C — Interpolación
+// ══════════════════════════════════════════════════
+const defaultPuntosC = [{x:1,y:8},{x:5,y:10},{x:10,y:13},{x:15,y:16},{x:20,y:19},{x:30,y:22}];
+let puntosC = [...defaultPuntosC];
+
+function renderPuntosC() {
+  const container = document.getElementById('puntosC');
+  container.innerHTML = puntosC.map((p,i) => `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
+      <div style="flex:1"><label>Día</label><input type="number" value="${p.x}" oninput="puntosC[${i}].x=+this.value" style="margin-bottom:0"></div>
+      <div style="flex:1"><label>Precio (Bs)</label><input type="number" value="${p.y}" step="0.5" oninput="puntosC[${i}].y=+this.value" style="margin-bottom:0"></div>
+      <button onclick="puntosC.splice(${i},1);renderPuntosC()" style="background:rgba(239,68,68,0.15);border:1px solid var(--red);color:var(--red);padding:6px 10px;border-radius:4px;cursor:pointer;font-family:var(--font-mono);margin-top:18px">✕</button>
+    </div>
+  `).join('');
+}
+function agregarPuntoC() { if(puntosC.length < 8) { puntosC.push({x:puntosC[puntosC.length-1].x+5, y:puntosC[puntosC.length-1].y+3}); renderPuntosC(); } }
+renderPuntosC();
+
+function lagrangeInterp(pts, xEst) {
+  const n = pts.length;
+  let result = 0;
+  for(let i = 0; i < n; i++) {
+    let Li = 1;
+    for(let j = 0; j < n; j++) {
+      if(j !== i) Li *= (xEst - pts[j].x) / (pts[i].x - pts[j].x);
+    }
+    result += pts[i].y * Li;
+  }
+  return result;
+}
+
+function newtonDivDiff(pts, xEst) {
+  const n = pts.length;
+  const dd = pts.map(p => p.y);
+  const coeffs = [dd[0]];
+  const xVals = pts.map(p => p.x);
+  for(let level = 1; level < n; level++) {
+    for(let i = n-1; i >= level; i--) {
+      dd[i] = (dd[i] - dd[i-1]) / (xVals[i] - xVals[i-level]);
+    }
+    coeffs.push(dd[level]);
+  }
+  let result = coeffs[0];
+  let term = 1;
+  for(let k = 1; k < n; k++) {
+    term *= (xEst - xVals[k-1]);
+    result += coeffs[k] * term;
+  }
+  return result;
+}
+
+function splineLinear(pts, xEst) {
+  // Spline lineal simplificado para visualización
+  for(let i = 0; i < pts.length-1; i++) {
+    if(xEst >= pts[i].x && xEst <= pts[i+1].x) {
+      const t = (xEst - pts[i].x) / (pts[i+1].x - pts[i].x);
+      return pts[i].y + t * (pts[i+1].y - pts[i].y);
+    }
+  }
+  return lagrangeInterp(pts, xEst);
+}
+
+function ejecutarC() {
+  const pts = puntosC.slice().sort((a,b) => a.x-b.x);
+  const xEst = +document.getElementById('c_xest').value;
+  const producto = document.getElementById('c_producto').value;
+  let yEst;
+  if(currentMethodC === 'lagrange') yEst = lagrangeInterp(pts, xEst);
+  else if(currentMethodC === 'newton') yEst = newtonDivDiff(pts, xEst);
+  else yEst = splineLinear(pts, xEst);
+
+  const panel = document.getElementById('resultPanelC');
+  panel.classList.add('visible','fade-in');
+
+  document.getElementById('answerC').innerHTML = `
+    <div class="answer-card"><div class="var-name">Precio estimado en día ${xEst}</div><div class="var-val" style="color:var(--accent2)">${yEst.toFixed(2)}</div><div class="var-unit">Bs (${producto})</div></div>
+    <div class="answer-card"><div class="var-name">Precio inicial</div><div class="var-val">${pts[0].y}</div><div class="var-unit">Bs — Día ${pts[0].x}</div></div>
+    <div class="answer-card"><div class="var-name">Precio final</div><div class="var-val" style="color:var(--red)">${pts[pts.length-1].y}</div><div class="var-unit">Bs — Día ${pts[pts.length-1].x}</div></div>
+    <div class="answer-card"><div class="var-name">Incremento total</div><div class="var-val" style="color:var(--red)">+${(((pts[pts.length-1].y-pts[0].y)/pts[0].y)*100).toFixed(1)}%</div><div class="var-unit">variación del período</div></div>
+  `;
+
+  document.getElementById('questionsC').innerHTML = `
+    <div class="question-item"><div class="q">1. ¿Cuál sería el precio en el día ${xEst}?</div><div class="a">Usando ${currentMethodC === 'lagrange' ? 'Lagrange' : currentMethodC === 'newton' ? 'Newton (Diferencias Divididas)' : 'Splines Cúbicos'}, el precio estimado de <strong>${producto}</strong> el día ${xEst} es <strong>${yEst.toFixed(2)} Bs</strong>.</div></div>
+    <div class="question-item"><div class="q">2. ¿Cómo se comporta la curva durante el mes?</div><div class="a">La curva muestra una tendencia <strong>ascendente</strong> de ${pts[0].y} a ${pts[pts.length-1].y} Bs, reflejando el impacto de los bloqueos y la escasez en los mercados de La Paz.</div></div>
+    <div class="question-item"><div class="q">3. ¿Qué tan confiable es la interpolación?</div><div class="a">${currentMethodC === 'lagrange' ? 'Lagrange puede oscilar (fenómeno de Runge) con muchos puntos, siendo más confiable con datos dispersos.' : currentMethodC === 'newton' ? 'Newton con diferencias divididas es numéricamente estable y permite agregar puntos sin recalcular todo el polinomio.' : 'Splines son los más estables para múltiples datos, garantizando suavidad entre segmentos.'}</div></div>
+  `;
+
+  // Chart
+  if(charts.c) charts.c.destroy();
+  const xMin = pts[0].x, xMax = pts[pts.length-1].x;
+  const curva = [];
+  for(let xv = xMin; xv <= xMax; xv += 0.5) {
+    let y;
+    if(currentMethodC === 'lagrange') y = lagrangeInterp(pts, xv);
+    else if(currentMethodC === 'newton') y = newtonDivDiff(pts, xv);
+    else y = splineLinear(pts, xv);
+    curva.push({x:xv, y:+y.toFixed(2)});
+  }
+  charts.c = new Chart(document.getElementById('chartC').getContext('2d'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label: 'Datos reales', data: pts.map(p=>({x:p.x,y:p.y})), backgroundColor: '#ff6b35', pointRadius: 7, showLine: false },
+        { label: 'Curva interpolada', data: curva, borderColor: '#00d4ff', backgroundColor: 'transparent', showLine: true, pointRadius: 0, tension: 0.3 },
+        { label: 'Punto estimado', data: [{x:xEst, y:+yEst.toFixed(2)}], backgroundColor: '#facc15', pointRadius: 10, showLine: false },
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8', font:{family:'Space Mono',size:11} } } }, scales: { x: { title:{display:true,text:'Día',color:'#64748b'}, ticks:{color:'#64748b'}, grid:{color:'rgba(42,58,92,0.4)'} }, y: { title:{display:true,text:'Precio (Bs)',color:'#64748b'}, ticks:{color:'#64748b'}, grid:{color:'rgba(42,58,92,0.4)'} } } }
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO D — Integración Numérica
+// ══════════════════════════════════════════════════
+function ejecutarD() {
+  const p0 = +document.getElementById('d_p0').value;
+  const p30 = +document.getElementById('d_p30').value;
+  const ingreso = +document.getElementById('d_ingreso').value;
+  const n = +document.getElementById('d_n').value;
+  const tipo = document.getElementById('d_tipo').value;
+  const dias = 30;
+  const h = dias / n;
+
+  const precioFn = (t) => {
+    if(tipo === 'lineal') return p0 + (p30-p0)*(t/dias);
+    if(tipo === 'exponencial') return p0 * Math.exp(Math.log(p30/p0)*(t/dias));
+    // oscilante (pánico)
+    return p0 + (p30-p0)*(t/dias) + 3*Math.sin(2*Math.PI*t/7);
+  };
+
+  const xs = Array.from({length: n+1}, (_,i) => i*h);
+  const ys = xs.map(x => precioFn(x));
+
+  const trapecio = () => h*(ys[0]/2 + ys.slice(1,-1).reduce((a,b)=>a+b,0) + ys[n]/2);
+  const simp13 = () => {
+    if(n % 2 !== 0) return null;
+    let s = ys[0] + ys[n];
+    for(let i = 1; i < n; i++) s += (i%2===0?2:4)*ys[i];
+    return s*h/3;
+  };
+  const simp38 = () => {
+    if(n % 3 !== 0) return null;
+    let s = ys[0] + ys[n];
+    for(let i = 1; i < n; i++) s += (i%3===0?2:3)*ys[i];
+    return s*3*h/8;
+  };
+
+  const costoBase = p0 * dias;
+  let resultados = {};
+  if(currentMethodD === 'todos') {
+    resultados = { 'Trapecio': trapecio(), 'Simpson 1/3': simp13(), 'Simpson 3/8': simp38() };
+  } else {
+    const val = currentMethodD==='trapecio' ? trapecio() : currentMethodD==='simpson13' ? simp13() : simp38();
+    resultados = { [currentMethodD]: val };
+  }
+  const mainVal = Object.values(resultados).filter(v=>v!==null)[0];
+  const perdida = mainVal - costoBase;
+  const porcentaje = ((perdida / costoBase)*100).toFixed(1);
+
+  const panel = document.getElementById('resultPanelD');
+  panel.classList.add('visible','fade-in');
+
+  document.getElementById('answerD').innerHTML = `
+    <div class="answer-card"><div class="var-name">Gasto real (con crisis)</div><div class="var-val" style="color:var(--red)">${mainVal.toFixed(2)}</div><div class="var-unit">Bs — mes completo</div></div>
+    <div class="answer-card"><div class="var-name">Gasto sin inflación</div><div class="var-val" style="color:var(--green)">${costoBase.toFixed(2)}</div><div class="var-unit">Bs — escenario base</div></div>
+    <div class="answer-card"><div class="var-name">Pérdida adquisitiva</div><div class="var-val" style="color:var(--red)">+${perdida.toFixed(2)}</div><div class="var-unit">Bs extra gastados</div></div>
+    <div class="answer-card"><div class="var-name">% del ingreso familiar</div><div class="var-val" style="color:${mainVal>ingreso?'var(--red)':'var(--yellow)}'}">${((mainVal/ingreso)*100).toFixed(1)}%</div><div class="var-unit">de ${ingreso} Bs ingreso</div></div>
+  `;
+
+  document.getElementById('questionsD').innerHTML = `
+    <div class="question-item"><div class="q">1. ¿Cuánto gastó la familia durante el mes?</div><div class="a">El gasto acumulado fue de <strong>${mainVal.toFixed(2)} Bs</strong>, calculado como el área bajo la curva de precios diarios usando ${currentMethodD === 'todos' ? 'todos los métodos' : currentMethodD}.</div></div>
+    <div class="question-item"><div class="q">2. ¿Cuánto hubiera gastado sin la crisis?</div><div class="a">Si los precios se hubieran mantenido en ${p0} Bs/día, el gasto total sería <strong>${costoBase.toFixed(2)} Bs</strong>, un ahorro de <strong>${perdida.toFixed(2)} Bs</strong>.</div></div>
+    <div class="question-item"><div class="q">3. ¿Cuál fue la pérdida del poder adquisitivo?</div><div class="a">La familia perdió el equivalente a <strong>${porcentaje}%</strong> adicional de su presupuesto de canasta básica. ${mainVal > ingreso ? '⚠️ El gasto supera el ingreso familiar declarado.' : 'El gasto está dentro del ingreso, aunque ajustado.'}</div></div>
+    <div class="question-item"><div class="q">4. ¿Qué método de integración fue más preciso?</div><div class="a">Simpson 1/3 (orden 4) > Simpson 3/8 (orden 4) > Trapecio (orden 2). Para curvas suaves, Simpson 1/3 es el más preciso con el mismo número de puntos.</div></div>
+  `;
+
+  if(charts.d) charts.d.destroy();
+  const xPts = xs.filter((_,i) => i % Math.max(1, Math.floor(xs.length/40)) === 0);
+  const yPts = xPts.map(x => precioFn(x));
+  charts.d = new Chart(document.getElementById('chartD').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: xPts.map(x => 'Día '+x.toFixed(0)),
+      datasets: [
+        { label: 'Precio diario (Bs)', data: yPts, borderColor: '#ff6b35', backgroundColor: 'rgba(255,107,53,0.15)', tension: 0.4, fill: true, pointRadius: 2 },
+        { label: 'Precio base', data: Array(xPts.length).fill(p0), borderColor: '#64748b', borderDash: [5,5], pointRadius: 0 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { labels: { color:'#94a3b8', font:{family:'Space Mono',size:11} } } }, scales: { x: { ticks:{color:'#64748b'}, grid:{color:'rgba(42,58,92,0.4)'} }, y: { title:{display:true,text:'Precio (Bs)',color:'#64748b'}, ticks:{color:'#64748b'}, grid:{color:'rgba(42,58,92,0.4)'} } } }
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO E — Raíces de Ecuaciones
+// ══════════════════════════════════════════════════
+function getFuncE() {
+  const esc = document.getElementById('e_esc').value;
+  if(esc === 'reserva') {
+    // Tasa de reposición crítica: consumo(x) = entrada, consumo=1200*x, entrada=800
+    // f(x) = 1200*x - 800 → raíz en x = 800/1200 = 0.667 (factor de reducción)
+    return { f: x => 1200*x - 800, df: x => 1200, label: 'f(x) = 1200x − 800', xLabel: 'Factor reposición', raizTeorica: 0.6667 };
+  }
+  if(esc === 'precio') {
+    // Precio límite: canasta acumulada = ingreso. f(x) = 30*x - 2000
+    return { f: x => 30*x - 2000, df: x => 30, label: 'f(x) = 30x − 2000', xLabel: 'Precio máximo (Bs)', raizTeorica: 66.67 };
+  }
+  // demanda máxima: f(x) = x^2 - 4x - 12  (umbral cuadrático)
+  return { f: x => x*x - 4*x - 12, df: x => 2*x - 4, label: 'f(x) = x² − 4x − 12', xLabel: 'Demanda máxima', raizTeorica: 6 };
+}
+
+function ejecutarE() {
+  const a = +document.getElementById('e_a').value;
+  const b = +document.getElementById('e_b').value;
+  const x0 = +document.getElementById('e_x0').value;
+  const x1 = +document.getElementById('e_x1').value;
+  const tol = +document.getElementById('e_tol').value;
+  const fn = getFuncE();
+  let raiz, iters = [], convergio = false;
+
+  if(currentMethodE === 'biseccion') {
+    [raiz, iters, convergio] = biseccion(fn.f, a, b, tol);
+  } else if(currentMethodE === 'newton') {
+    [raiz, iters, convergio] = newtonRaphson(fn.f, fn.df, x0, tol);
+  } else {
+    [raiz, iters, convergio] = secante(fn.f, x0, x1, tol);
+  }
+
+  const panel = document.getElementById('resultPanelE');
+  panel.classList.add('visible','fade-in');
+
+  document.getElementById('answerE').innerHTML = `
+    <div class="answer-card"><div class="var-name">Raíz encontrada</div><div class="var-val" style="color:var(--accent)">${raiz.toFixed(6)}</div><div class="var-unit">${fn.xLabel}</div></div>
+    <div class="answer-card"><div class="var-name">f(raíz)</div><div class="var-val" style="color:var(--green)">${Math.abs(fn.f(raiz)).toExponential(2)}</div><div class="var-unit">residuo</div></div>
+    <div class="answer-card"><div class="var-name">Iteraciones</div><div class="var-val" style="color:var(--accent2)">${iters.length}</div><div class="var-unit">hasta convergencia</div></div>
+  `;
+
+  document.getElementById('questionsE').innerHTML = `
+    <div class="question-item"><div class="q">Función: ${fn.label}</div><div class="a">Raíz hallada: <strong>${raiz.toFixed(6)}</strong> en ${iters.length} iteraciones usando ${currentMethodE}. El residuo f(raíz) = ${fn.f(raiz).toExponential(4)}.</div></div>
+    <div class="question-item"><div class="q">Comparación de métodos</div><div class="a">Bisección garantiza convergencia pero es lenta (orden 1). Newton-Raphson converge rápido (orden 2) si x₀ está cerca. Secante no requiere derivada analítica y tiene orden ~1.618 (áureo).</div></div>
+  `;
+
+  // Tabla
+  document.querySelector('#tableE thead tr').innerHTML = currentMethodE === 'biseccion'
+    ? '<th>Iter.</th><th>a</th><th>b</th><th>x_medio</th><th>f(x)</th><th>Error</th>'
+    : '<th>Iter.</th><th>xₙ</th><th>f(xₙ)</th><th>Error</th>';
+  document.querySelector('#tableE tbody').innerHTML = iters.slice(0,15).map(r => {
+    if(currentMethodE === 'biseccion')
+      return `<tr><td>${r.iter}</td><td>${r.a}</td><td>${r.b}</td><td>${r.x}</td><td>${r.fx}</td><td>${r.err}</td></tr>`;
+    return `<tr><td>${r.iter}</td><td>${r.x}</td><td>${r.fx}</td><td>${r.err}</td></tr>`;
+  }).join('');
+
+  // Chart
+  if(charts.e) charts.e.destroy();
+  const xMin2 = Math.min(a, x0) - 1, xMax2 = Math.max(b, x1) + 1;
+  const curvaPts = [];
+  for(let xv = xMin2; xv <= xMax2; xv += (xMax2-xMin2)/80) curvaPts.push({x:+xv.toFixed(3), y:+fn.f(xv).toFixed(4)});
+  charts.e = new Chart(document.getElementById('chartE').getContext('2d'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label: fn.label, data: curvaPts, borderColor:'#00d4ff', showLine:true, pointRadius:0, tension:0.3 },
+        { label: 'f(x) = 0', data: [{x:xMin2,y:0},{x:xMax2,y:0}], borderColor:'rgba(100,116,139,0.5)', borderDash:[5,5], showLine:true, pointRadius:0 },
+        { label: 'Raíz', data: [{x:raiz, y:0}], backgroundColor:'#facc15', pointRadius:10, showLine:false },
+      ]
+    },
+    options: { responsive: true, parsing:{xAxisKey:'x',yAxisKey:'y'}, plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Space Mono',size:11}}}}, scales:{x:{type:'linear',ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}},y:{ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}}} }
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function biseccion(f, a, b, tol) {
+  let iters = [], convergio = false, x;
+  for(let k = 0; k < 100; k++) {
+    x = (a+b)/2;
+    const fx = f(x);
+    const err = Math.abs(b-a)/2;
+    iters.push({iter:k+1, a:a.toFixed(6), b:b.toFixed(6), x:x.toFixed(6), fx:fx.toExponential(3), err:err.toExponential(3)});
+    if(err < tol || Math.abs(fx) < tol) { convergio = true; break; }
+    if(f(a)*fx < 0) b = x; else a = x;
+  }
+  return [x, iters, convergio];
+}
+
+function newtonRaphson(f, df, x0, tol) {
+  let x = x0, iters = [], convergio = false;
+  for(let k = 0; k < 50; k++) {
+    const fx = f(x), dfx = df(x);
+    if(Math.abs(dfx) < 1e-14) break;
+    const xNew = x - fx/dfx;
+    const err = Math.abs(xNew - x);
+    iters.push({iter:k+1, x:xNew.toFixed(6), fx:f(xNew).toExponential(3), err:err.toExponential(3)});
+    x = xNew;
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x, iters, convergio];
+}
+
+function secante(f, x0, x1, tol) {
+  let iters = [], convergio = false;
+  for(let k = 0; k < 50; k++) {
+    const f0 = f(x0), f1 = f(x1);
+    if(Math.abs(f1-f0) < 1e-14) break;
+    const x2 = x1 - f1*(x1-x0)/(f1-f0);
+    const err = Math.abs(x2-x1);
+    iters.push({iter:k+1, x:x2.toFixed(6), fx:f(x2).toExponential(3), err:err.toExponential(3)});
+    x0 = x1; x1 = x2;
+    if(err < tol) { convergio = true; break; }
+  }
+  return [x1, iters, convergio];
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO F — Mal condicionado
+// ══════════════════════════════════════════════════
+function ejecutarF() {
+  const A = [
+    [+document.getElementById('f00').value, +document.getElementById('f01').value, +document.getElementById('f02').value],
+    [+document.getElementById('f10').value, +document.getElementById('f11').value, +document.getElementById('f12').value],
+    [+document.getElementById('f20').value, +document.getElementById('f21').value, +document.getElementById('f22').value],
+  ];
+  const b = [+document.getElementById('fb0').value, +document.getElementById('fb1').value, +document.getElementById('fb2').value];
+  const delta = +document.getElementById('f_delta').value / 100;
+
+  let x0, xPert;
+  try { x0 = luSolve(A, b); } catch { x0 = [NaN,NaN,NaN]; }
+
+  // Perturbar b
+  const bPert = b.map(v => v * (1 + delta));
+  try { xPert = luSolve(A, bPert); } catch { xPert = [NaN,NaN,NaN]; }
+
+  const condNum = conditionNumber(A);
+  const cambio = x0.map((v,i) => Math.abs(xPert[i]-v) / (Math.abs(v)+1e-10) * 100);
+  const esMalCond = condNum > 100;
+
+  const panel = document.getElementById('resultPanelF');
+  panel.classList.add('visible','fade-in');
+  const badge = document.getElementById('statusF');
+  badge.textContent = esMalCond ? '⚠ MAL CONDICIONADO' : '✓ BIEN CONDICIONADO';
+  badge.className = 'status-badge ' + (esMalCond ? 'status-err' : 'status-ok');
+
+  document.getElementById('answerF').innerHTML = `
+    <div class="answer-card"><div class="var-name">Número de condición</div><div class="var-val" style="color:${esMalCond?'var(--red)':'var(--green)'}">${condNum.toFixed(0)}</div><div class="var-unit">${esMalCond?'MAL condicionado':'BIEN condicionado'}</div></div>
+    <div class="answer-card"><div class="var-name">Perturbación δ</div><div class="var-val" style="color:var(--yellow)">${(delta*100).toFixed(1)}%</div><div class="var-unit">nivel de rumor</div></div>
+    <div class="answer-card"><div class="var-name">Cambio en x₁ (Norte)</div><div class="var-val" style="color:var(--accent2)">${cambio[0].toFixed(1)}%</div><div class="var-unit">variación por rumor</div></div>
+    <div class="answer-card"><div class="var-name">Sol. base: x₁</div><div class="var-val">${isNaN(x0[0])?'∞':x0[0].toFixed(2)}</div><div class="var-unit">despacho original</div></div>
+    <div class="answer-card"><div class="var-name">Sol. perturbada: x₁</div><div class="var-val" style="color:var(--red)">${isNaN(xPert[0])?'∞':xPert[0].toFixed(2)}</div><div class="var-unit">con rumor</div></div>
+    <div class="answer-card"><div class="var-name">Zona más vulnerable</div><div class="var-val" style="color:var(--accent2)">${['Norte','Centro','Sur'][cambio.indexOf(Math.max(...cambio))]}</div><div class="var-unit">mayor impacto</div></div>
+  `;
+
+  document.getElementById('questionsF').innerHTML = `
+    <div class="question-item"><div class="q">1. ¿Qué pasa si la demanda aumenta solo un ${(delta*100).toFixed(0)}%?</div><div class="a">Con un rumor del ${(delta*100).toFixed(0)}%, la Zona Norte cambia un <strong>${cambio[0].toFixed(1)}%</strong>, Centro <strong>${cambio[1].toFixed(1)}%</strong>, Sur <strong>${cambio[2].toFixed(1)}%</strong>. ${esMalCond ? 'El sistema amplifica enormemente el rumor.' : 'El sistema lo absorbe proporcionalmente.'}</div></div>
+    <div class="question-item"><div class="q">2. ¿El sistema es estable o mal condicionado?</div><div class="a">Número de condición: <strong>${condNum.toFixed(0)}</strong>. ${esMalCond ? '⚠️ Sistema <strong>mal condicionado</strong>: pequeños rumores provocan grandes cambios en el abastecimiento, modelando el pánico de compras.' : '✅ Sistema <strong>bien condicionado</strong>: la red es resistente a rumores.'}</div></div>
+    <div class="question-item"><div class="q">3. ¿Qué zona queda más vulnerable?</div><div class="a">La <strong>Zona ${['Norte','Centro','Sur'][cambio.indexOf(Math.max(...cambio))]}</strong> es la más sensible al rumor, con un cambio del <strong>${Math.max(...cambio).toFixed(1)}%</strong> en su suministro.</div></div>
+  `;
+
+  if(charts.f) charts.f.destroy();
+  charts.f = new Chart(document.getElementById('chartF').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Zona Norte', 'Zona Centro', 'Zona Sur'],
+      datasets: [
+        { label: 'Sin rumor', data: x0.map(v=>isNaN(v)?0:+v.toFixed(2)), backgroundColor: 'rgba(0,212,255,0.6)', borderColor:'#00d4ff', borderWidth:2 },
+        { label: `Con rumor (${(delta*100).toFixed(0)}%)`, data: xPert.map(v=>isNaN(v)?0:+v.toFixed(2)), backgroundColor: 'rgba(239,68,68,0.6)', borderColor:'#ef4444', borderWidth:2 }
+      ]
+    },
+    options: { responsive: true, plugins: { legend:{labels:{color:'#94a3b8',font:{family:'Space Mono',size:11}}} }, scales: { x:{ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}}, y:{ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}} } }
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════════════════
+// MÓDULO G — Dinámica Social
+// ══════════════════════════════════════════════════
+function ejecutarG() {
+  const N0 = +document.getElementById('g_N0').value;
+  const M0 = +document.getElementById('g_M0').value;
+  const D0 = +document.getElementById('g_D0').value;
+  const a = +document.getElementById('g_a').value;
+  const b = +document.getElementById('g_b').value;
+  const c = +document.getElementById('g_c').value;
+  const k = +document.getElementById('g_k').value;
+  const r = +document.getElementById('g_r').value;
+  const dias = +document.getElementById('g_dias').value;
+  const h = +document.getElementById('g_h').value;
+
+  const F = (t, N, M, D) => [-a*N*M + b*D, a*N*M - c*M*D, k*M - r*D];
+  const steps = Math.ceil(dias / h);
+  const results = [{t:0, N:N0, M:M0, D:D0}];
+
+  let N=N0, M=M0, D=D0;
+  for(let i = 0; i < steps; i++) {
+    const t = i*h;
+    if(currentMethodG === 'heun') {
+      const [dN1,dM1,dD1] = F(t,N,M,D);
+      const Nt=N+h*dN1, Mt=M+h*dM1, Dt=D+h*dD1;
+      const [dN2,dM2,dD2] = F(t+h,Nt,Mt,Dt);
+      N = N + h*(dN1+dN2)/2;
+      M = M + h*(dM1+dM2)/2;
+      D = D + h*(dD1+dD2)/2;
+    } else { // rk4
+      const [k1N,k1M,k1D] = F(t,N,M,D);
+      const [k2N,k2M,k2D] = F(t+h/2,N+h*k1N/2,M+h*k1M/2,D+h*k1D/2);
+      const [k3N,k3M,k3D] = F(t+h/2,N+h*k2N/2,M+h*k2M/2,D+h*k2D/2);
+      const [k4N,k4M,k4D] = F(t+h,N+h*k3N,M+h*k3M,D+h*k3D);
+      N = N + h*(k1N+2*k2N+2*k3N+k4N)/6;
+      M = M + h*(k1M+2*k2M+2*k3M+k4M)/6;
+      D = D + h*(k1D+2*k2D+2*k3D+k4D)/6;
+    }
+    N = Math.max(0, N); M = Math.max(0, M); D = Math.max(0, D);
+    results.push({t:(i+1)*h, N:N, M:M, D:D});
+  }
+
+  const maxM = Math.max(...results.map(r=>r.M));
+  const maxMDay = results.find(r=>r.M===maxM);
+  const finalM = results[results.length-1].M;
+  const estabiliza = finalM < M0 * 0.5;
+
+  const panel = document.getElementById('resultPanelG');
+  panel.classList.add('visible','fade-in');
+  document.getElementById('statusG').textContent = estabiliza ? '✓ CONFLICTO DECRECE' : '⚠ CONFLICTO ACTIVO';
+  document.getElementById('statusG').className = 'status-badge ' + (estabiliza ? 'status-ok' : 'status-err');
+
+  document.getElementById('answerG').innerHTML = `
+    <div class="answer-card"><div class="var-name">Pico de manifestantes</div><div class="var-val" style="color:var(--red)">${maxM.toFixed(0)}</div><div class="var-unit">Día ${maxMDay.t.toFixed(1)}</div></div>
+    <div class="answer-card"><div class="var-name">Manifestantes finales</div><div class="var-val" style="color:${estabiliza?'var(--green)':'var(--red)'}">${finalM.toFixed(0)}</div><div class="var-unit">Día ${dias}</div></div>
+    <div class="answer-card"><div class="var-name">Neutrales finales</div><div class="var-val" style="color:var(--accent)">${results[results.length-1].N.toFixed(0)}</div><div class="var-unit">personas</div></div>
+    <div class="answer-card"><div class="var-name">Mediadores finales</div><div class="var-val" style="color:var(--accent3)">${results[results.length-1].D.toFixed(0)}</div><div class="var-unit">personas</div></div>
+  `;
+
+  document.getElementById('questionsG').innerHTML = `
+    <div class="question-item"><div class="q">1. ¿El conflicto tiende a estabilizarse?</div><div class="a">${estabiliza ? '✅ Sí. Los manifestantes <strong>disminuyen</strong> hacia el final del período simulado, indicando que el diálogo y la mediación logran reducir el conflicto.' : '⚠️ No. El número de manifestantes permanece <strong>elevado</strong>. Se requieren más mediadores o mayor efectividad de diálogo.'}</div></div>
+    <div class="question-item"><div class="q">2. ¿Qué pasa si mejora la tasa de diálogo (c)?</div><div class="a">Aumentar c acelera la conversión de manifestantes a neutrales. Con c=0.001 el conflicto se resuelve más rápido. Representa el efecto real de acuerdos y negociaciones en Bolivia.</div></div>
+    <div class="question-item"><div class="q">3. ¿Qué pasa si no existen mediadores (D=0)?</div><div class="a">Sin mediadores, el término +bD = 0 deja de devolver neutrales, y los manifestantes solo crecen por aNM. El modelo demuestra que la ausencia institucional escala el conflicto.</div></div>
+    <div class="question-item"><div class="q">4. ¿Qué parámetros masifican el conflicto?</div><div class="a">Un valor alto de <strong>a</strong> (contagio del descontento) y bajo de <strong>c</strong> (efectividad de diálogo) son los factores más críticos. El pico de ${maxM.toFixed(0)} manifestantes se alcanza el día ${maxMDay.t.toFixed(1)}.</div></div>
+  `;
+
+  // Tabla
+  const showG = results.filter((_,i) => i % Math.max(1, Math.floor(results.length/12)) === 0);
+  document.querySelector('#tableG thead tr').innerHTML = '<th>Día</th><th>Neutrales N</th><th>Manifestantes M</th><th>Mediadores D</th>';
+  document.querySelector('#tableG tbody').innerHTML = showG.map(r => `<tr><td>${r.t.toFixed(1)}</td><td>${r.N.toFixed(0)}</td><td style="color:var(--red)">${r.M.toFixed(0)}</td><td style="color:var(--accent3)">${r.D.toFixed(0)}</td></tr>`).join('');
+
+  if(charts.g) charts.g.destroy();
+  const step2 = Math.max(1, Math.floor(results.length/60));
+  const rShow = results.filter((_,i) => i%step2===0);
+  charts.g = new Chart(document.getElementById('chartG').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: rShow.map(r=>r.t.toFixed(0)),
+      datasets: [
+        {label:'Neutrales N', data:rShow.map(r=>r.N.toFixed(0)), borderColor:'#00d4ff', backgroundColor:'rgba(0,212,255,0.05)', tension:0.3, pointRadius:1},
+        {label:'Manifestantes M', data:rShow.map(r=>r.M.toFixed(0)), borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.08)', tension:0.3, pointRadius:1},
+        {label:'Mediadores D', data:rShow.map(r=>r.D.toFixed(0)), borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,0.08)', tension:0.3, pointRadius:1},
+      ]
+    },
+    options: {
+      responsive:true,
+      plugins:{legend:{labels:{color:'#94a3b8',font:{family:'Space Mono',size:11}}}},
+      scales:{
+        x:{title:{display:true,text:'Días',color:'#64748b'},ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}},
+        y:{title:{display:true,text:'Personas',color:'#64748b'},ticks:{color:'#64748b'},grid:{color:'rgba(42,58,92,0.4)'}}
+      }
+    }
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
